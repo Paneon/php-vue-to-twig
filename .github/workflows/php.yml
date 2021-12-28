@@ -37,5 +37,5 @@ jobs:
       - name: Run PHPUnit
         run: composer run phpunit
 
-      - name: Run PHPUnit
+      - name: Run PHPStan
         run: composer run phpstan
