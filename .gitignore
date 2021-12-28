@@ -10,3 +10,4 @@
 .php_cs.cache
 
 node_modules
+.phpunit.result.cache
