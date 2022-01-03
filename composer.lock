@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fbb7a1c20998f87f79ec465b0674292c",
+    "content-hash": "4e337ac83223827ff39abf180612786a",
     "packages": [
         {
             "name": "paragonie/random_compat",
