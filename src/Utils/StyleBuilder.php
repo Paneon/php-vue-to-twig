@@ -78,16 +78,16 @@ class StyleBuilder
             return null;
         }
 
-        $style = $styleElement->textContent;
+        $style = preg_replace('/ *(?:\/deep\/|>>>)/', '::v-deep', $styleElement->textContent);
 
         if ($styleElement->hasAttribute('lang') && $styleElement->getAttribute('lang') === 'scss') {
             if ($this->scssCompiler === null) {
                 $this->scssCompiler = new ScssCompiler();
             }
             try {
-                $style = str_replace('/deep/', '__vue_to_twig_deep_placeholder__', $style);
+                $style = str_replace('::v-deep', '__vue_to_twig_deep_placeholder__', $style);
                 $style = $this->scssCompiler->compile($this->scssData . ' ' . $style, $path);
-                $style = str_replace('__vue_to_twig_deep_placeholder__', '/deep/', $style);
+                $style = str_replace('__vue_to_twig_deep_placeholder__', '::v-deep', $style);
             } catch (SassException $e) {
                 $style = "\n/* Warning: " . $e->getMessage() . " */\n";
             }
@@ -109,8 +109,8 @@ class StyleBuilder
                     if (++$count < $selectorsCount) {
                         $selector .= ',';
                     }
-                    $regex = strpos($selector, '/deep/') !== false
-                        ? '/((?:^|\s)\s*[^@\s][a-z0-9-_]+?)((?::{1,2}[a-z-]+)?\s*)(?:\/deep\/)/i'
+                    $regex = strpos($selector, '::v-deep') !== false
+                        ? '/((?:^|\s)\s*[^@\s][a-z0-9-_]+?)((?::{1,2}[a-z-]+)?\s*)(?:::v-deep)/i'
                         : '/((?:^|\s)\s*[^@\s][a-z0-9-_]+?)((?::{1,2}[a-z-]+)?\s*(?:[,{]|$))/i';
                     $style = str_replace(
                         $selector,
