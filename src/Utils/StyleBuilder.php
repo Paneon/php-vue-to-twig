@@ -85,9 +85,7 @@ class StyleBuilder
                 $this->scssCompiler = new ScssCompiler();
             }
             try {
-                $style = str_replace('::v-deep', '__vue_to_twig_deep_placeholder__', $style);
-                $style = $this->scssCompiler->compile($this->scssData . ' ' . $style, $path);
-                $style = str_replace('__vue_to_twig_deep_placeholder__', '::v-deep', $style);
+                $style = $this->scssCompiler->compileString($this->scssData . ' ' . $style, $path)->getCss();
             } catch (SassException $e) {
                 $style = "\n/* Warning: " . $e->getMessage() . " */\n";
             }
