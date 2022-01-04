@@ -94,7 +94,7 @@ class StyleBuilder
         if ($styleElement->hasAttribute('scoped')) {
             $this->hasScoped = true;
             preg_match_all(
-                '/(?:^|\s)\s*[^@\s][\.a-z0-9-_:,\(\)\/\s]+?\s*[{]/i',
+                '/(?:^|\s)\s*[^@\s][^{}]+?\s*[{]/i',
                 $style,
                 $matches,
                 PREG_SET_ORDER
@@ -107,14 +107,22 @@ class StyleBuilder
                     if (++$count < $selectorsCount) {
                         $selector .= ',';
                     }
-                    $regex = strpos($selector, '::v-deep') !== false
-                        ? '/((?:^|\s)\s*[^@\s][a-z0-9-_]+?)((?::{1,2}[a-z-]+)?\s*)(?:::v-deep)/i'
-                        : '/((?:^|\s)\s*[^@\s][a-z0-9-_]+?)((?::{1,2}[a-z-]+)?\s*(?:[,{]|$))/i';
-                    $style = str_replace(
-                        $selector,
-                        preg_replace($regex, '$1[' . $this->scopedAttribute . ']$2', $selector),
-                        $style
-                    );
+                    if (preg_match('/^[\s}]*::v-deep/', $selector)) {
+                        $style = str_replace(
+                            $selector,
+                            str_replace('::v-deep', '[' . $this->scopedAttribute . ']', $selector),
+                            $style
+                        );
+                    } else {
+                        $regex = strpos($selector, '::v-deep') !== false
+                            ? '/((?:^|\s)\s*[^@\s][a-z0-9-_]+?)((?::{1,2}[a-z-]+)?\s*)(?:::v-deep)/i'
+                            : '/((?:^|\s)\s*[^@\s][a-z0-9-_]+?)((?::{1,2}[a-z-]+)?\s*(?:[,{]|$))/i';
+                        $style = str_replace(
+                            $selector,
+                            preg_replace($regex, '$1[' . $this->scopedAttribute . ']$2', $selector),
+                            $style
+                        );
+                    }
                 }
             }
         }
