@@ -236,7 +236,7 @@ class Compiler
         }
 
         $resultNode = $this->convertNode($templateElement);
-        $html = $this->document->saveHTML($resultNode);
+        $html = $this->saveHtml($resultNode);
 
         if (!$html) {
             throw new Exception('Generating html during conversion process failed.');
@@ -620,7 +620,7 @@ class Compiler
             return false;
         }
         $node->removeAttribute('v-pre');
-        $html = $this->document->saveHTML($node);
+        $html = $this->saveHtml($node);
         $parentNode = $node->parentNode;
         $parentNode->removeChild($node);
         $pre = new Pre('{% verbatim %}' . $html . '{% endverbatim %}');
@@ -1238,6 +1238,38 @@ class Compiler
         return $value;
     }
 
+    /**
+     * Newer libxml versions always serialize attributes with double quotes and escape inner ones as &quot;,
+     * which breaks Twig expressions. Use single quotes for those attributes, as older versions do.
+     */
+    private function saveHtml(DOMNode $node): string
+    {
+        $html = $node->ownerDocument->saveHTML($node);
+
+        if (!$html) {
+            return '';
+        }
+
+        return preg_replace_callback(
+            '/<[a-z][^\s>"\']*(?:\s+[^\s=>"\']+(?:=(?:"[^"]*"|\'[^\']*\'))?)+\s*\/?>/i',
+            static function (array $tag): string {
+                return preg_replace_callback(
+                    '/="([^"]*)"|=\'[^\']*\'/',
+                    static function (array $attribute): string {
+                        $value = $attribute[1] ?? '';
+                        if (strpos($value, '&quot;') === false || strpos($value, '\'') !== false) {
+                            return $attribute[0];
+                        }
+
+                        return '=\'' . str_replace('&quot;', '"', $value) . '\'';
+                    },
+                    $tag[0]
+                );
+            },
+            $html
+        );
+    }
+
     public function innerHtmlOfNode(DOMNode $element): string
     {
         $innerHTML = '';
@@ -1245,7 +1277,7 @@ class Compiler
 
         foreach ($children as $child) {
             /** @var DOMNode $child */
-            $html = $element->ownerDocument->saveHTML($child);
+            $html = $this->saveHtml($child);
 
             if (!$html) {
                 throw new RuntimeException(sprintf('Generation of html for child element %s failed', $child->nodeName));
